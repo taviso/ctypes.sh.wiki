@@ -48,10 +48,10 @@ This creates a subshell, and modifications to the subshell are discarded once th
     $ handle=$(dlopen libc.so.6)  # DO NOT DO THIS
 ```
 
-However, the handle retrieved will be invalid in the parent shell and was probably not what was intended. The correct way to do this is described in Section 1. However, if you'e doing something that doesn't have any side-effects (such as printing a string), it will work. For example.
+However, the handle retrieved will be invalid in the parent shell and was probably not what was intended. The correct way to do this is described in the section below. However, if you'e doing something that doesn't have any side-effects (such as printing a string), it will work. For example.
 
 ```bash
-    $ string=$(dlcall -r int ${DLHANDLES[libc.so.6]} puts pointer:0xDEADBEEF)
+    $ string=$(dlcall ${DLHANDLES[libc.so.6]} puts pointer:0xDEADBEEF)
 ```
 
 This will make the value of `$string` the string at `0xDEADBEEF`.
@@ -88,7 +88,7 @@ To reference a handle opened with dlopen, simply lookup the soname in the `DLHAN
     0x2232450
 ```
 
-1.1 Pseudo-handles
+#### Pseudo-handles
 
 Two pseudo-handles are provided by ctypes.sh, `$RTLD_DEFAULT` and `$RTLD_NEXT`. These special handles are described in the `dlopen(3)` manual. If you want to reference an internal bash symbol (for example, you want to lookup the address of a bash variable) you would use `$RTLD_DEFAULT`.
 
@@ -180,7 +180,7 @@ For example:
 
 However, for convenience, if a type is not prefixed, then the following rule applies:
 
-* If it can be parsed perfectly is an integer, it is assumed to be an integer.
+* If it can be parsed perfectly as an integer, it is assumed to be an integer.
  * perfectly means `endptr=='\0'` and `endptr != nptr`, see the `strtoul` manual for details.
 * Otherwise, it is assumed to be a nul-terminated C string.
 
@@ -304,6 +304,8 @@ PASS
 The syntax to define the stat structure above is syntactic sugar, any method to fill an indexed array can be used.
 
 #### Accessing bash arrays
+
+TODO
 
 #### Callbacks and function pointers
 
