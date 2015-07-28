@@ -8,6 +8,12 @@ To help illustrate what ctypes.sh does, here is a trivial example.
     $ dlopen libc.so.6
     $ dlcall $RTLD_DEFAULT puts "Hello, World"
     Hello, World
+
+    # A more complex example, use libm to calculate sin(PI/2)
+    $ dlopen libm.so
+    0x172ebf0
+    $ dlcall -r double ${DLHANDLES[libm.so]} sin double:1.57079632679489661923
+    double:1.000000
 ```
 
 
