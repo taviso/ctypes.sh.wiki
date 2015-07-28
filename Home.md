@@ -217,7 +217,7 @@ dlcall recognises some common primitive type names:
 A good way to experiment with prefixed types is by calling printf.
 
 ```bash
-    $ dlcall printf "%s %u %p %c" string:Hello unsigned:123 pointer:0 char:10
+    $ dlcall $RTLD_DEFAULT printf "%s %u %p %c" string:Hello unsigned:123 pointer:0xdeadbeef int:10
 ```
 
 ##### Return types
