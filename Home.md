@@ -42,13 +42,13 @@ or equivalently
     $ output=`command --flags input`
 ```
 
-It is important to remember that this creates a subshell, and modifications to the subshell are discarded once the command completes. A bash programmer might naturally expect to write this to get a handle to a shared library
+This creates a subshell, and modifications to the subshell are discarded once the command completes. A bash programmer might naturally expect to write this to get a handle to a shared library
 
 ```bash
     $ handle=$(dlopen libc.so.6)  # DO NOT DO THIS
 ```
 
-The handle retrieved will be invalid in the parent shell and was probably not what was intended. The correct way to do this is described in Section 1. However, if you'e doing something that doesn't have any side-effects (such as printing a string), it will work. For example.
+However, the handle retrieved will be invalid in the parent shell and was probably not what was intended. The correct way to do this is described in Section 1. However, if you'e doing something that doesn't have any side-effects (such as printing a string), it will work. For example.
 
 ```bash
     $ string=$(dlcall -r int ${DLHANDLES[libc.so.6]} puts pointer:0xDEADBEEF)
@@ -63,14 +63,14 @@ ctypes.sh is a powerful interface, and naturally allows you to shoot yourself in
     Segmentation fault
 ```
 
-Needless to say, never report a bug to the bash maintainers unless you can reproduce it without the ctypes plugin loaded. The source of the bug is most likely either ctypes.sh, or your script.
+Never report a bug to the bash maintainers unless you can reproduce it without the ctypes plugin loaded. The source of the bug is most likely either ctypes.sh, or your script.
 
 ###### Troubleshooting starting ctypes.sh
 
 Bash plugins are not commonly used, and distributions often package the feature incompletely or incorrectly due to limited testing. Header files are very rarely provided and dynamic symbols are sometimes exported incorrectly.
 
-* A list of known-working distributions and platforms is here.
-* A list of symptoms and suggested fixes is here.
+* A list of known-working distributions and platforms is here. TODO
+* A list of symptoms and suggested fixes is here. TODO
 
 ### Loading dynamic shared objects
 
