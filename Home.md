@@ -75,7 +75,7 @@ Never report a bug to the bash maintainers unless you can reproduce it without t
 
 Bash plugins are not commonly used, and distributions often package the feature incompletely or incorrectly due to limited testing. Header files are very rarely provided and dynamic symbols are sometimes exported incorrectly.
 
-* A list of known-working distributions and platforms is here. TODO
+* A list of known-working distributions and platforms is [here](https://github.com/taviso/ctypes.sh/wiki/Platforms)
 * A list of symptoms and suggested fixes is here. TODO
 
 ### Loading dynamic shared objects
