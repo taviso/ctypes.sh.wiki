@@ -230,7 +230,7 @@ A good way to experiment with prefixed types is by calling printf.
 
 ##### Structures and pointers
 
-To define a structure in bash, insert type prefixes into an indexed array. The reason associative arrays cant be used is because internally associative arrays are stored as hash tables, so the ordering of elements is not maintained.
+To define a structure in bash, insert type prefixes into an indexed array. The reason associative arrays can't be used is because internally associative arrays are stored as hash tables, so the ordering of elements is not maintained.
 
 ctypes.sh provides two commands for interacting with structs, `pack` and `unpack`.
 
