@@ -34,3 +34,15 @@ Codename:	Core
 $ uname -a
 Linux centos 3.10.0-229.7.2.el7.x86_64 #1 SMP Tue Jun 23 22:06:11 UTC 2015 x86_64 x86_64 x86_64 GNU/Linux
 ```
+```
+$ uname -a
+FreeBSD wklptp 11.0-CURRENT FreeBSD 11.0-CURRENT #9 r286296: Wed Aug  5 11:24:08 PDT 2015     cmeyer@wklptp:.../GENERIC-NODEBUG  amd64
+$ pkg info bash    
+bash-4.3.39_3
+$ pkg info libffi
+libffi-3.2.1
+$ pkg info pkgconf
+pkgconf-0.9.11
+
+# Note that bash-4.3.39_3 or higher is needed for "enable -f" to work (ports r393258).
+```
