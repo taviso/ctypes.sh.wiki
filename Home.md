@@ -5,14 +5,13 @@ ctypes.sh is a bash plugin that provides a foreign function interface directly i
 To help illustrate what ctypes.sh does, here is a trivial example.
 
 ```bash
-    $ dlopen libc.so.6
-    $ dlcall $RTLD_DEFAULT puts "Hello, World"
+    $ dlcall puts "Hello, World"
     Hello, World
 
     # A more complex example, use libm to calculate sin(PI/2)
     $ dlopen libm.so
     0x172ebf0
-    $ dlcall -r double ${DLHANDLES[libm.so]} sin double:1.57079632679489661923
+    $ dlcall -r double sin double:1.57079632679489661923
     double:1.000000
 ```
 
@@ -57,7 +56,7 @@ This creates a subshell, and modifications to the subshell are discarded once th
 However, the handle retrieved will be invalid in the parent shell and was probably not what was intended. The correct way to do this is described in the section below. However, if you'e doing something that doesn't have any side-effects (such as printing a string), it will work. For example.
 
 ```bash
-    $ string=$(dlcall ${DLHANDLES[libc.so.6]} puts pointer:0xDEADBEEF)
+    $ string=$(dlcall -h ${DLHANDLES[libc.so.6]} puts pointer:0xDEADBEEF)
 ```
 
 This will make the value of `$string` the string at `0xDEADBEEF`.
@@ -65,7 +64,7 @@ This will make the value of `$string` the string at `0xDEADBEEF`.
 ctypes.sh is a powerful interface, and naturally allows you to shoot yourself in the foot. Using invalid handles or pointers is a good way to crash your shell, or cause unexpected behaviour.
 
 ```bash
-    $ dlcall 0xdeadbeef crashcrashcrash
+    $ dlcall -h 0xdeadbeef crashcrashcrash
     Segmentation fault
 ```
 
@@ -87,7 +86,7 @@ ctypes.sh provides comprehensive access to the dlopen interface, but for typical
     0x2232450
 ```
 
-To reference a handle opened with dlopen, simply lookup the soname in the `DLHANDLES` array.
+By default, handles are added to the global scope. To reference a handle opened with dlopen, simply lookup the soname in the `DLHANDLES` array.
 
 ```bash
     $ echo ${DLHANDLES[libz.so]}
@@ -98,13 +97,15 @@ To reference a handle opened with dlopen, simply lookup the soname in the `DLHAN
 
 Two pseudo-handles are provided by ctypes.sh, `$RTLD_DEFAULT` and `$RTLD_NEXT`. These special handles are described in the `dlopen(3)` manual. If you want to reference an internal bash symbol (for example, you want to lookup the address of a bash variable) you would use `$RTLD_DEFAULT`.
 
+`$RTLD_DEFAULT` is assumed by default if not handle is specified, so it is sufficient to do this.
+
 ```bash
     $ dlopen libc.so.6
     0x7fd2b49ae000
     $ foobar="hello bash internals"
-    $ dlcall -r pointer $RTLD_DEFAULT get_string_value foobar
+    $ dlcall -r pointer get_string_value foobar
     pointer:0x222b3f0
-    $ dlcall ${DLHANDLES[libc.so.6]} puts pointer:0x222b3f0
+    $ dlcall puts pointer:0x222b3f0
     hello bash internals
 ```
 
@@ -134,6 +135,8 @@ For a full list of options supported, use the builtin help
     $ help dlopen
 ```
 
+By default, libraries will be opened at global scope using RTLD_GLOBAL, but you can disable this with the `-g` flag.
+
 #### Accessing functions from loaded libraries
 
 To obtain a list of exported symbols from a loaded library, use the standard UNIX command nm.
@@ -158,7 +161,7 @@ Lets look at an example before the details are explained.
 
     $ dlopen libz.so
     0x2232450
-    $ dlcall -r long ${DLHANDLES[libz.so]} crc32 long:0 "hello" 5
+    $ dlcall -r long crc32 long:0 "hello" 5
     long:907060870
 
     # What is that in hex?
@@ -219,11 +222,13 @@ dlcall recognises some common primitive type names:
 | pointer     | `pointer:0xdeadbeef` |               |       |
 | string      | `string:hello`       |               |       |
 | void        | `void:`              |               |       |
+| rawdouble   | `rawdouble:0x1.8p+0` |               |       |
+| rawfloat    | `rawfloat:0x1.8p+0`  |               |       |
 
 A good way to experiment with prefixed types is by calling printf.
 
 ```bash
-    $ dlcall $RTLD_DEFAULT printf "%s %u %p %c" string:Hello unsigned:123 pointer:0xdeadbeef int:10
+    $ dlcall printf "%s %u %p %c" string:Hello unsigned:123 pointer:0xdeadbeef int:10
 ```
 
 ##### Return types
@@ -254,7 +259,7 @@ Lets write an example script to stat() `/etc/passwd`.
 source ../ctypes.sh
 
 # Allocate some space for the stat buffer
-dlcall -n statbuf -r pointer $RTLD_DEFAULT malloc 1024
+dlcall -n statbuf -r pointer malloc 1024
 
 # Define the format of struct stat for bash
 declare -a stat
@@ -274,7 +279,7 @@ declare -a stat
 }
 
 # stat is not exported, use xstat instead.
-dlcall $RTLD_DEFAULT __xstat 0 "/etc/passwd" $statbuf
+dlcall __xstat 0 "/etc/passwd" $statbuf
 unpack $statbuf stat
 
 printf "/etc/passwd\n"
@@ -283,7 +288,7 @@ printf "\tgid:  %u\n" ${stat[st_gid]##*:}
 printf "\tmode: %o\n" ${stat[st_mode]##*:}
 printf "\tsize: %u\n" ${stat[st_size]##*:}
 
-dlcall $RTLD_DEFAULT free $statbuf
+dlcall free $statbuf
 
 if test ${stat[st_size]##*:} -eq $(stat -c %s /etc/passwd); then
     echo PASS
@@ -370,13 +375,13 @@ if sort --check=silent --numeric <(IFS=$'\n'; echo "${values[*]##*:}"); then
 fi
 
 # Allocate space for integers
-dlcall -n buffer -r pointer $RTLD_DEFAULT malloc $((sortsize * 4))
+dlcall -n buffer -r pointer malloc $((sortsize * 4))
 
 # Pack our random array into that native array
 pack $buffer values
 
 # Now qsort can sort them
-dlcall $RTLD_DEFAULT qsort $buffer long:$sortsize long:4 $compare
+dlcall qsort $buffer long:$sortsize long:4 $compare
 
 # Unpack the sorted array back into a bash array
 unpack $buffer values
@@ -394,8 +399,6 @@ Here is the output
 
 ```
 $ bash qsort.sh 
-pointer:0x7f78e37dc010
-pointer:0xde0660
 PASS
 ```
 
@@ -407,7 +410,7 @@ To do this, use the `dlsym` builtin. For example, here is how to access a bash i
 
 ```bash
 # I don't want to use $!, let's grab it from inside bash.
-$ dlsym $RTLD_DEFAULT last_asynchronous_pid
+$ dlsym last_asynchronous_pid
 pointer:0x6ecf14
 $ pid=(int)
 $ sleep 100 &
@@ -422,6 +425,6 @@ $ echo ${pid##*:}
 ```bash
 $ dlopen libm.so
 0x1dcead0
-$ dlcall -n result -r double ${DLHANDLES[libm.so]} sin double:123.123
+$ dlcall -n result -r double sin double:123.123
 double:-0.565374
 ```
