@@ -97,11 +97,9 @@ By default, handles are added to the global scope. To reference a handle opened 
 
 Two pseudo-handles are provided by ctypes.sh, `$RTLD_DEFAULT` and `$RTLD_NEXT`. These special handles are described in the `dlopen(3)` manual. If you want to reference an internal bash symbol (for example, you want to lookup the address of a bash variable) you would use `$RTLD_DEFAULT`.
 
-`$RTLD_DEFAULT` is assumed by default if not handle is specified, so it is sufficient to do this.
+`$RTLD_DEFAULT` is assumed by default if not handle is specified, so it is sufficient to do this:
 
 ```bash
-    $ dlopen libc.so.6
-    0x7fd2b49ae000
     $ foobar="hello bash internals"
     $ dlcall -r pointer get_string_value foobar
     pointer:0x222b3f0
