@@ -56,10 +56,10 @@ This creates a subshell, and modifications to the subshell are discarded once th
 However, the handle retrieved will be invalid in the parent shell and was probably not what was intended. The correct way to do this is described in the section below. However, if you'e doing something that doesn't have any side-effects (such as printing a string), it will work. For example.
 
 ```bash
-    $ string=$(dlcall -h ${DLHANDLES[libc.so.6]} puts pointer:0xDEADBEEF)
+    $ string=$(dlcall printf "%lf" double:1.2345)
 ```
 
-This will make the value of `$string` the string at `0xDEADBEEF`.
+This will make the value of `$string` the string `1.2345`
 
 ctypes.sh is a powerful interface, and naturally allows you to shoot yourself in the foot. Using invalid handles or pointers is a good way to crash your shell, or cause unexpected behaviour.
 
