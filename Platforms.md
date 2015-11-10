@@ -46,3 +46,12 @@ pkgconf-0.9.11
 
 # Note that bash-4.3.39_3 or higher is needed for "enable -f" to work (ports r393258).
 ```
+```
+$ lsb-release -a
+LSB Version:	n/a
+Distributor ID:	ManjaroLinux
+Description:	Manjaro Linux
+Release:	15.09
+Codename:	Bellatrix
+
+# Note: Had to downgrade Automake to 1.14 for build. Works as expected.
