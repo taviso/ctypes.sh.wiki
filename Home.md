@@ -9,7 +9,7 @@ To help illustrate what ctypes.sh does, here is a trivial example.
     Hello, World
 
     # A more complex example, use libm to calculate sin(PI/2)
-    $ dlopen libm.so
+    $ dlopen libm.so.6
     0x172ebf0
     $ dlcall -r double sin double:1.57079632679489661923
     double:1.000000
@@ -421,7 +421,7 @@ $ echo ${pid##*:}
 ##### More Examples
 
 ```bash
-$ dlopen libm.so
+$ dlopen libm.so.6
 0x1dcead0
 $ dlcall -n result -r double sin double:123.123
 double:-0.565374
