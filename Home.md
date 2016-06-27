@@ -86,7 +86,7 @@ ctypes.sh provides comprehensive access to the dlopen interface, but for typical
     0x2232450
 ```
 
-By default, handles are added to the global scope. To reference a handle opened with dlopen, simply lookup the soname in the `DLHANDLES` array.
+By default, libraries are added to the global scope, so you probably won't need to use the handle returned. If you do need it, simply lookup the soname in the `DLHANDLES` array. You would usually only need to do this if you want 
 
 ```bash
     $ echo ${DLHANDLES[libz.so]}
@@ -95,9 +95,11 @@ By default, handles are added to the global scope. To reference a handle opened 
 
 #### Pseudo-handles
 
-Two pseudo-handles are provided by ctypes.sh, `$RTLD_DEFAULT` and `$RTLD_NEXT`. These special handles are described in the `dlopen(3)` manual. If you want to reference an internal bash symbol (for example, you want to lookup the address of a bash variable) you would use `$RTLD_DEFAULT`.
+Two pseudo-handles are provided by ctypes.sh, `$RTLD_DEFAULT` and `$RTLD_NEXT`. These special handles are described in the `dlopen(3)` manual.
 
-`$RTLD_DEFAULT` is assumed by default if not handle is specified, so it is sufficient to do this:
+#### Accessing bash internals
+
+If you want to reference an internal bash symbol (for example, you want to lookup the address of a bash variable) you don't need to use a handle, `$RTLD_DEFAULT` is assumed by default, so it is sufficient to do this:
 
 ```bash
     $ foobar="hello bash internals"
@@ -137,7 +139,7 @@ By default, libraries will be opened at global scope using RTLD_GLOBAL, but you 
 
 #### Accessing functions from loaded libraries
 
-To obtain a list of exported symbols from a loaded library, use the standard UNIX command nm.
+To obtain a list of exported symbols from a loaded library, use the standard UNIX command `nm`.
 
 ```
     $ nm -D /lib64/libz.so
@@ -148,7 +150,7 @@ To obtain a list of exported symbols from a loaded library, use the standard UNI
     ...
 ```
 
-To call a function, you must know its return type and its parameters. You then call the function with dlcall, specifying the library handle where the function can be found. By default, the return value is stored in the `DLRETVAL` variable, but you can change that if you wish.
+To call a function, you must know its return type and its parameters, you then call the function with `dlcall`. By default, the return value is stored in the `DLRETVAL` variable, but you can change that if you wish.
 
 Lets look at an example before the details are explained.
 
