@@ -1,22 +1,22 @@
 
-> THIS DOCUMENT DESCRIBES AN UPCOMING FEATURE OF CTYPES.SH VERSION 1.1
+> **THIS DOCUMENT DESCRIBES AN UPCOMING FEATURE OF CTYPES.SH VERSION 1.1**
 
-
-## Working with Structures
 
 Bash doesn't provide any way to interact with native data structures, so `ctypes.sh` will translate native structures into bash format and back again. This process is called packing and unpacking.
 
-In many cases, `ctypes.sh` can automatically import structures from the libraries you want to use. This makes working with structures in bash simple and easy. If automatic structure definition doesn't work, don't worry, there are troubleshooting steps below.
+In many cases, `ctypes.sh` can automatically import structures from the libraries you want to use. This makes working with structures in bash simple and easy.
 
 ### Automatic Structure Definition
 
-To define a structure in bash, use the `struct` command. The format is the name of a structure defined a library you have previously loaded via `dlopen`, followed by the name of the variable to contain the structure.
+To define a structure in bash, use the `struct` command. The parameters are the name of a structure defined a library you have loaded via `dlopen`, followed by the name of the variable to contain the structure.
 
 ```
 $ struct stat s
 ```
 
-This creates an empty bash version of the standard `stat` structure in the variable `s`. To access the members of the structure, specify the member name in brackets, like `${s[st_size]}`. If you need to access the member of a nested structure, use `.` between member names. For example, `${s[st_atim.tv_sec]}`.
+This example creates a bash version of the standard `stat` structure in the variable `s`. To access the members of the structure, specify the member name in brackets, like `${s[st_size]}`. You can also access the members of nested structures, just use `.` between names. For example, the `stat` structure stores the last access time in a nested structure called `st_atim`, access the seconds part like this `${s[st_atim.tv_sec]}`.
+
+>  If automatic structure definition doesn't work, don't worry, there are troubleshooting steps below.
 
 Let's look at a complete example.
 
@@ -35,15 +35,19 @@ $ stat -c %y /etc/passwd
 2015-10-28 01:08:00.843728968 -0700
 ```
 
-In this example we use the `sizeof` command to allocate memory with malloc, call `stat()` on `/etc/passwd` (note that on Linux, `__xstat` is used instead of `stat`) and translate the result into a bash structure. From here we can access members and verify that we got the data we expected.
+1. In this example we use the `sizeof` command to allocate memory with malloc.
+2. Call `stat()` on `/etc/passwd` (note that on Linux, `__xstat` is used instead of `stat`)
+3. Use `unpack` to translate the result into a bash structure.
+
+From here we can access members and verify that we got the data we expected.
 
 #### Unions
 
-Most structures can be imported automatically, but structures containing unions are ambiguous. That is, they could be imported in one of many different ways.
+Most structures can be imported automatically, but structures containing unions can be ambiguous. That is, they could be imported in many different ways. By default, the first member of a union is always used.
 
-By default, the first member of a union is always selected. If that is not what you want, you need to override the parsing with the `-u` option.
+If that is not what you want, you need to override the default parsing with the `-u` option.
 
-Consider a structure like this:
+Let's look at an example, consider a structure like this:
 
 ```c
 struct whatever {
@@ -64,7 +68,7 @@ Separate more unions with commas, for example `struct -u blah:b,foo:x,bar.baz:y 
 
 ##### Anonymous Unions
 
-It is common for programmers to use anonymous unions in C. This is only legal when the result is unambiguous, so you can just omit the union name. For example, the following structure could be addressed like `${whatever[.a]}`
+It is common for programmers to use anonymous unions in C. This is only legal when the result is unambiguous, so you can just omit the union name. For example, the following structure members could be addressed like `${whatever[.a]}` and `${whatever[.b]}`.
 
 ```c
 struct {
@@ -75,20 +79,22 @@ struct {
 
 #### Troubleshooting Automatic Structures
 
-Automatic structure definition works by parsing the DWARF debugging data in libraries. `ctypes.sh` includes data for many standard UNIX types already, but if you are using another library you may need to install the debugging data.
+Automatic structure definition works by parsing the DWARF debugging data in libraries. `ctypes.sh` includes data for many standard UNIX types already, but if you are using another library you may need to install the debugging data. 
 
 * On Fedora, RedHat or CentOS, try `debuginfo-install <library>`
 * On Debian or Ubuntu, try `apt-get install <library>-dbg`
 * On FreeBSD, enable `WITH_DEBUG_FILES` in `src.conf` and recompile
 * If this is your own library, don't use `strip` or `gcc -s`
 
-If none of these are possible, you can either define the structure manually, or build a small shared object.
+> Many standard structures are part of glibc, try `debuginfo-install glibc` or `apt-get install libc-dbg`.
+
+If none of these options are possible, you can either define the structure manually, or build a small shared object.
 
 ##### Creating a shared object
 
-If you do not have debugging data for your library, but you do have the header files for it, you can build a small shared object and `ctypes.sh` can import the structures from it.
+If you do not have debugging data for your library, but you do have the include files for it, you can build a small shared object and `ctypes.sh` can import the structures from it.
 
-Create a .c file that just creates the structure you are using.
+Create a .c file that just creates the structure you are using, the entire file is shown below.
 
 ```
 $ cat example.c
@@ -110,17 +116,17 @@ $ dlopen ./example.so
 0x234180
 ```
 
-Your structure should now be available.
+Your structure should now be available with the `struct` command.
 
 #### Caveats
 
-Some less-common features like bitfields and complex multi-dimensional arrays can be difficult to parse, if the result is incorrect or `ctypes.sh` cannot parse your structure correctly, please file a bug.
+Some features like bitfields and complex multi-dimensional arrays can be difficult to parse, if the result is incorrect or `ctypes.sh` cannot parse your structure correctly, please file a bug.
 
 #### Technical Notes
 
-The `struct` command creates an unusual bash data structure. You're probably familiar with indexed arrays (`declare -a`) and associative arrays (`declare -A`). Internally, bash stores associative arrays as hash tables, which means the order of elements is discarded.
+The `struct` command creates an unusual bash data structure.
 
-You can check this yourself:
+You're probably familiar with bash's indexed arrays (`declare -a`) and associative arrays (`declare -A`). Internally, bash stores associative arrays as hash tables, which means the order of elements is discarded. You can test this yourself:
 
 ```bash
 $ declare -A hello
@@ -129,9 +135,11 @@ $ echo ${hello[@]}
 2 4 3 1
 ```
 
-However, bash's internal API allows you to create associative arrays with an arbitrary bucket size. `ctypes.sh` abuses this feature to create associative arrays that maintain their order, by setting the bucket size to 1. This means the arrays created by `struct` are effectively linked lists.
+However, bash's internal API allows you to create associative arrays with an arbitrary bucket size. `ctypes.sh` uses this feature to create associative arrays that maintain their order, by setting the bucket size to 1.
 
-Please note that because of this, arrays created by the `struct` command may act differently than the arrays created with `declare -A`. `ctypes.sh` does this so that the more natural associative array syntax can be used with structures.
+This means the associative arrays created by `struct` are technically hash tables, but work like linked lists. Therefore, they will maintain the order of elements.
+
+Because of this, arrays created by the `struct` command may act differently than the arrays created with `declare -A`. `ctypes.sh` does this so that the more natural associative array syntax can be used with structures.
 
 ### Manual Structure Definition
 
