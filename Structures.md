@@ -124,9 +124,9 @@ You can check this yourself:
 
 ```bash
 $ declare -A hello
-$ hello[st_blksize]=9 hello[st_size]=8 hello[st_rdev]=7 hello[st_gid]=6 hello[st_uid]=5 hello[st_mode]=4 hello[st_nlink]=3 hello[st_ino]=2 hello[st_dev]=1
+$ hello[foo]=1 hello[bar]=2 hello[baz]=3 hello[quz]=4 
 $ echo ${hello[@]}
-1 2 9 3 5 7 6 4 8
+2 4 3 1
 ```
 
 However, bash's internal API allows you to create associative arrays with an arbitrary bucket size. `ctypes.sh` abuses this feature to create associative arrays that maintain their order, by setting the bucket size to 1. This means the arrays created by `struct` are effectively linked lists.
