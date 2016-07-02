@@ -2,11 +2,9 @@
 > THIS DOCUMENT DESCRIBES AN UPCOMING FEATURE OF CTYPES.SH VERSION 1.1
 
 
-Bash doesn't provide any way to interact with native data structures, so ctypes.sh will translate native structures into bash format and back again. This process is called packing and unpacking.
-
-In most cases, working with structures in `ctypes.sh` is quite simple.
-
 ## Working with Structures
+
+Bash doesn't provide any way to interact with native data structures, so `ctypes.sh` will translate native structures into bash format and back again. This process is called packing and unpacking.
 
 In many cases, `ctypes.sh` can automatically import structures from the libraries you want to use. This makes working with structures in bash simple and easy. If automatic structure definition doesn't work, don't worry, there are troubleshooting steps below.
 
