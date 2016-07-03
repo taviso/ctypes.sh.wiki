@@ -41,9 +41,9 @@ $ stat -c %y /etc/passwd
 2015-10-28 01:08:00.843728968 -0700
 ```
 
-1. In this example we use the `sizeof` command to allocate memory with malloc.
+1. In this example we use `dlcall malloc` with the `sizeof` command to allocate memory, and the pointer is saved as `$statbuf`.
 2. Call `stat()` on `/etc/passwd` (note that on Linux, `__xstat` is used instead of `stat`)
-3. Use `unpack` to translate the result into a bash structure.
+3. Use `unpack` to translate the result into a form we can work with in bash.
 
 From here we can access members and verify that we got the data we expected.
 
