@@ -11,16 +11,16 @@ In many cases, `ctypes.sh` can automatically import structures from the librarie
 To define a structure in bash, use the `struct` command. 
 
 ```
-$ struct stat s
+$ struct stat fileinfo
 ```
 
 The parameters are the name of a structure, followed by the name of the variable to contain the structure.
 
 The structure should be defined in a library you have loaded via `dlopen`.
 
-The example above creates the standard `stat` structure in the variable `s`. To access members of the structure, specify the member name in brackets, like `${s[st_size]}`.
+The example above creates the standard `stat` structure in the variable `fileinfo`. To access members of the structure, specify the member name in brackets, like `${fileinfo[st_size]}`.
 
-You can also access the members of nested structures, just use `.` between names. For example, the `stat` structure stores the access time in a nested structure, access it like this `${s[st_atim.tv_sec]}`.
+You can also access the members of nested structures, just use `.` between names. For example, the `stat` structure stores the access time in a nested structure, access it like this `${fileinfo[st_atim.tv_sec]}`.
 
 >  If automatic structure definition doesn't work, don't worry, there are troubleshooting steps below.
 
