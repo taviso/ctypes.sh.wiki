@@ -82,6 +82,17 @@ struct {
  union { long b };
 }
 ```
+#### Anonymous Structures
+
+Some programmers use anonymous structures defined like this:
+
+```c
+typedef struct {
+  int foo;
+} type_t;
+```
+
+Because the structure is anonymous, it can't be looked up by name. To use a structure like this `ctypes.sh` must process typedefs, so specify the `-a` parameter to `struct` and then use the type name instead.
 
 #### Troubleshooting Automatic Structures
 
