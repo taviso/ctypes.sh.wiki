@@ -98,7 +98,7 @@ Because the structure is anonymous, it can't be looked up by name. To use a stru
 
 Automatic structure definition works by parsing the DWARF debugging data in libraries. `ctypes.sh` includes data for many standard UNIX types already, but if you are using another library you may need to install the debugging data. 
 
-* On Fedora, RedHat or CentOS, try `debuginfo-install <library>`
+* On Fedora, RedHat or CentOS, try `debuginfo-install <library>` or `dnf debuginfo-install <library>`
 * On Debian or Ubuntu, try `apt-get install <library>-dbg`
 * On FreeBSD, enable `WITH_DEBUG_FILES` in `src.conf` and recompile
 * If this is your own library, don't use `strip` or `gcc -s`
