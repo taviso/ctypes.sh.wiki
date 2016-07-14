@@ -14,7 +14,14 @@ To define a structure in bash, use the `struct` command.
 $ struct stat fileinfo
 ```
 
-The parameters are the name of a structure, followed by the name of the variable to contain the structure.
+The parameters are the name of a structure, followed by the name of the variable to contain the structure. If you're using structs in a script, you might want to verify that the struct was created successfully.
+
+```bash
+if ! struct stat fileinfo; then
+    echo "failed to create stat structure, see the ctypes.sh wiki for troubleshooting" 1>&2
+    exit 1
+fi
+```
 
 The structure should be defined in a library you have loaded via `dlopen`.
 
@@ -37,8 +44,6 @@ $ echo ${passwd[st_mtim.tv_sec]}
 long:1446019680
 $ date --date=@1446019680
 Wed Oct 28 01:08:00 PDT 2015
-$ stat -c %y /etc/passwd
-2015-10-28 01:08:00.843728968 -0700
 ```
 
 1. In this example we use `dlcall malloc` with the `sizeof` command to allocate memory, and the pointer is saved as `$statbuf`.
