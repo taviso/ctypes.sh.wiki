@@ -26,11 +26,14 @@ A script that automates the loading process and provides some convenience functi
     $ source ctypes.sh
 ```
 
-To check if ctypes.sh is loaded correctly, or which components have been loaded, you can use the `type` builtin command.
+If you're using ctypes.sh in a script and want to verify that it loaded correctly, you can import it like this.
 
 ```bash
-    $ type dlopen
-    dlopen is a shell builtin
+#!/bin/bash
+
+if ! source ctypes.sh; then
+    echo please install ctypes.sh to continue
+fi
 ```
 
 ### Coding Conventions
@@ -235,84 +238,9 @@ A good way to experiment with prefixed types is by calling printf.
 
 ##### Structures and pointers
 
-To define a structure in bash, insert type prefixes into an indexed array. The reason associative arrays can't be used is because internally associative arrays are stored as hash tables, so the ordering of elements is not maintained.
+ctypes.sh can automatically import most structure definitions from libraries via the `struct` command.
 
-ctypes.sh provides two commands for interacting with structs, `pack` and `unpack`.
-
-* Pack converts _from an array of prefixed types_ to native format.
-* Unpack converts a pointer _to an array of prefixed types_.
-
-In its simplest form, you specify the types and a pointer to fetch them from
-
-```bash
-    $ data=(int int long pointer)
-    $ unpack pointer:0x9e2d90 data
-    $ echo ${data[@]}
-    int:1460145432 int:32586 long:10350560 pointer:(nil)
-```
-
-Lets write an example script to stat() `/etc/passwd`.
-
-```bash
-#!/bin/bash
-
-source ../ctypes.sh
-
-# Allocate some space for the stat buffer
-dlcall -n statbuf -r pointer malloc 1024
-
-# Define the format of struct stat for bash
-declare -a stat
-{
-    unset n
-    stat[st_dev     = n++]="long"
-    stat[st_ino     = n++]="long"
-    stat[st_nlink   = n++]="long"
-    stat[st_mode    = n++]="int"
-    stat[st_uid     = n++]="int"
-    stat[st_gid     = n++]="int"
-    stat[             n++]="int"    # Padding
-    stat[st_rdev    = n++]="long"
-    stat[st_size    = n++]="long"
-    stat[st_blksize = n++]="long"
-    stat[st_blocks  = n++]="long"
-}
-
-# stat is not exported, use xstat instead.
-dlcall __xstat 0 "/etc/passwd" $statbuf
-unpack $statbuf stat
-
-printf "/etc/passwd\n"
-printf "\tuid:  %u\n" ${stat[st_uid]##*:}
-printf "\tgid:  %u\n" ${stat[st_gid]##*:}
-printf "\tmode: %o\n" ${stat[st_mode]##*:}
-printf "\tsize: %u\n" ${stat[st_size]##*:}
-
-dlcall free $statbuf
-
-if test ${stat[st_size]##*:} -eq $(stat -c %s /etc/passwd); then
-    echo PASS
-    exit 0
-fi
-
-echo FAIL
-exit 1
-```
-
-Here is the sample output:
-
-```
-$ bash stat.sh
-pointer:0x1ddfd20
-/etc/passwd
-	uid:  0
-	gid:  0
-	mode: 100644
-	size: 2422
-PASS
-```
-
-The syntax to define the stat structure above is syntactic sugar, any method to fill an indexed array can be used.
+More information on using `struct` is available [here](https://github.com/taviso/ctypes.sh/wiki/Structures/).
 
 #### Accessing bash arrays
 
