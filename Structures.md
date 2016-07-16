@@ -35,8 +35,7 @@ Let's look at a complete example.
 
 ```bash
 $ struct -m statbuf stat passwd
-$ dlcall -r int __xstat 0 "/etc/passwd" $statbuf
-int:0
+$ dlcall __xstat 0 "/etc/passwd" $statbuf
 $ unpack $statbuf passwd
 $ echo ${passwd[st_mtim.tv_sec]}
 long:1446019680
@@ -48,7 +47,9 @@ Wed Oct 28 01:08:00 PDT 2015
 2. Call `stat()` on `/etc/passwd` (note that on Linux, `__xstat` is used instead of `stat`)
 3. Use `unpack` to translate the result into a form we can work with in bash.
 
-From here we can access members and verify that we got the data we expected.
+From here we can access members and verify that we got the data we expected, such as the last modification time.
+
+> Some error checking was omitted in the example above for clarity, you can see a more complete version [here](https://github.com/taviso/ctypes.sh/blob/master/test/stat.sh).
 
 If you need to know the size of a structure for use with allocations or other memory management routines, use the `sizeof` command. `sizeof` understands the names of some primitive types like `int` and `long`, and supports the same parameters as the `struct` command.
 
