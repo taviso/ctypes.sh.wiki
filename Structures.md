@@ -18,7 +18,7 @@ The parameters are the name of a structure, followed by the name of the variable
 
 ```bash
 if ! struct stat fileinfo; then
-    echo "failed to create stat structure, see the ctypes.sh wiki for troubleshooting" 1>&2
+    echo "failed to create stat structure, see the ctypes.sh wiki for troubleshooting"
     exit 1
 fi
 ```
