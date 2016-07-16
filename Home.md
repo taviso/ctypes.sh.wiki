@@ -259,7 +259,7 @@ Lets see how this works by calling qsort from bash.
 ```bash
 #!/bin/bash
 
-source ../ctypes.sh
+source ctypes.sh
 
 declare -i sortsize=128     # size of array
 declare -a values           # array of values
