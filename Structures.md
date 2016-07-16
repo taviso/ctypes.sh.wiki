@@ -34,9 +34,7 @@ You can also access the members of nested structures, just use `.` between names
 Let's look at a complete example.
 
 ```bash
-$ dlcall -n statbuf -r pointer malloc $(sizeof stat)
-pointer:0x734608
-$ struct stat passwd
+$ struct -m statbuf stat passwd
 $ dlcall -r int __xstat 0 "/etc/passwd" $statbuf
 int:0
 $ unpack $statbuf passwd
@@ -46,11 +44,13 @@ $ date --date=@1446019680
 Wed Oct 28 01:08:00 PDT 2015
 ```
 
-1. In this example we use `dlcall malloc` with the `sizeof` command to allocate memory, and the pointer is saved as `$statbuf`.
+1. In this example we use the `-m` parameter to allocate memory, and the pointer is saved as `$statbuf`. This is shorthand for `struct stat passwd; dlcall -r pointer -n statbuf malloc $(sizeof stat)`
 2. Call `stat()` on `/etc/passwd` (note that on Linux, `__xstat` is used instead of `stat`)
 3. Use `unpack` to translate the result into a form we can work with in bash.
 
 From here we can access members and verify that we got the data we expected.
+
+If you need to know the size of a structure for use with allocations or other memory management routines, use the `sizeof` command. `sizeof` understands the names of some primitive types like `int` and `long`, and supports the same parameters as the `struct` command.
 
 #### Unions
 
