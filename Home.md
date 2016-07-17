@@ -32,7 +32,7 @@ If you're using ctypes.sh in a script and want to verify that it loaded correctl
 #!/bin/bash
 
 if ! source ctypes.sh; then
-    echo please install ctypes.sh to continue
+    echo "please install ctypes.sh to continue"
 fi
 ```
 
