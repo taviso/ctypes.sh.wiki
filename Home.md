@@ -15,6 +15,7 @@ To help illustrate what ctypes.sh does, here is a trivial example.
     double:1.000000
 ```
 
+All of the ctypes.sh builtins support documentation, acccess it via the bash `help` command, for example, `help dlopen`.
 
 #### Using ctypes.sh
 
