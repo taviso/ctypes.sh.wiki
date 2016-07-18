@@ -105,7 +105,7 @@ Automatic structure definition works by parsing the DWARF debugging data in libr
 * On FreeBSD, enable `WITH_DEBUG_FILES` in `src.conf` and recompile
 * If this is your own library, don't use `strip` or `gcc -s`
 
-> Many standard structures are part of glibc, try `debuginfo-install glibc` or `apt-get install libc-dbg`.
+> Many standard structures are part of glibc, try `debuginfo-install glibc` or `apt-get install libc6-dbg`.
 
 If none of these options are possible, you can either define the structure manually, or build a small shared object.
 
