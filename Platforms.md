@@ -55,3 +55,25 @@ Release:	15.09
 Codename:	Bellatrix
 
 # Note: Had to downgrade Automake to 1.14 for build. Works as expected.
+```
+
+```
+$ lsb_release -a
+No LSB modules are available.
+Distributor ID: Debian
+Description:    Debian GNU/Linux bullseye/sid
+Release:        unstable
+Codename:       sid
+
+$ uname -a
+Linux chinchilla 4.19.0-5-amd64 #1 SMP Debian 4.19.37-1 (2019-05-05) x86_64 GNU/Linux
+
+$ dpkg-query -Wf '${Package;-12} ${Version}\n' bash elfutils lib{ffi,elf,dwarf,dw,ltdl}-dev 
+bash         5.0-4
+elfutils     0.176-1.1
+libdw-dev    0.176-1.1
+libdwarf-dev 20190529-1
+libelf-dev   0.176-1.1
+libffi-dev   3.2.1-9
+libltdl-dev  2.4.6-11
+```
