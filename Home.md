@@ -90,7 +90,7 @@ ctypes.sh provides comprehensive access to the dlopen interface, but for typical
     0x2232450
 ```
 
-By default, libraries are added to the global scope, so you probably won't need to use the handle returned. If you do need it, simply lookup the soname in the `DLHANDLES` array. You would usually only need to do this if you want 
+By default, libraries are added to the global scope, so you probably won't need to use the handle returned. If you do need it, simply lookup the soname in the `DLHANDLES` array. You would usually only need to do this if you want to close a handle, if the same symbol name is provided by two libraries, or if you didn't want to pollute the global scope.
 
 ```bash
     $ echo ${DLHANDLES[libz.so]}
@@ -249,9 +249,9 @@ TODO
 
 #### Callbacks and function pointers
 
-ctypes.sh can generate callable function pointers to bash functions, for use as callbacks or function pointers. Example of where this is necessary are the standard library functions `qsort` and `bsearch`.
+ctypes.sh can generate callable function pointers to bash functions, for use as callbacks or function pointers. Examples of where this is necessary are the standard library functions `qsort` and `bsearch`.
 
-To write a native callable function, first define the function. The first parameter will be a pointer to store the return code, followed by the formal parameters.
+To write a native callable function, first define the function. The first parameter should be a pointer to store the return code, followed by the formal parameters you want.
 
 It is usually not possible to return the value using the return command in bash, because functions in bash can only return small integers <= 255. For this reason, a pointer is provided to the required return type.
 
